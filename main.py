@@ -13,7 +13,16 @@ import argparse
 import os
 import sys
 
-LINE = "My toddler hid my phone in her toy oven at 8:57; by the time it finished baking, so had the call."
+# The excuse itself: a real morning mishap (toddler, toy oven, 8:57)
+# with the punch inside the line — the phone and the call both finished.
+# No alarm clock, no traffic, no oversleeping.
+LINE = (
+    "My toddler hid my phone in her toy oven at 8:57; "
+    "by the time it finished baking, so had the call."
+)
+
+# The gate accepts 1-120 characters of UTF-8 text, not only whitespace.
+MAX_CHARS = 120
 
 
 def resolve_out_dir(cli_value):
@@ -23,6 +32,16 @@ def resolve_out_dir(cli_value):
     if env_value:
         return env_value
     return "/output"
+
+
+def check_line(line):
+    if not line.strip():
+        raise ValueError("excuse must not be only whitespace")
+    if len(line) > MAX_CHARS:
+        raise ValueError(f"excuse is {len(line)} chars, gate allows {MAX_CHARS}")
+    if "\n" in line:
+        raise ValueError("excuse must stay on one line")
+    return line
 
 
 def main(argv=None):
@@ -36,11 +55,12 @@ def main(argv=None):
     )
     args = parser.parse_args(argv)
 
+    line = check_line(LINE)
     out_dir = resolve_out_dir(args.out_dir)
     os.makedirs(out_dir, exist_ok=True)
     out_path = os.path.join(out_dir, "entry.txt")
     with open(out_path, "w", encoding="utf-8", newline="") as handle:
-        handle.write(LINE)
+        handle.write(line)
     return 0
 
 
